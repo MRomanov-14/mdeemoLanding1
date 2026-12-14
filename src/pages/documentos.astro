@@ -1546,9 +1546,13 @@ import "cropperjs/dist/cropper.css";
     const AUTH_KEY = "click_caracterizacion_auth";
 
     const supabaseUrl =
+        import.meta.env.NEXT_PUBLIC_STGLANDING_SUPABASE_URL ||
         import.meta.env.PUBLIC_SUPABASE_URL ||
         import.meta.env.NEXT_PUBLIC_SUPABASE_URL;
+    // La llave publicable (sb_publishable_…) va primero: las llaves anon
+    // antiguas están desactivadas en Supabase.
     const supabaseKey =
+        import.meta.env.NEXT_PUBLIC_STGLANDING_SUPABASE_PUBLISHABLE_KEY ||
         import.meta.env.PUBLIC_SUPABASE_ANON_KEY ||
         import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     const supabase = createClient(supabaseUrl, supabaseKey);
