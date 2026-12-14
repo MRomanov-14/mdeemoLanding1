@@ -197,9 +197,27 @@ import "cropperjs/dist/cropper.css";
                             <label class="block"
                                 ><span
                                     class="text-sm font-medium text-brand-primary uppercase"
-                                    >Cédula</span
+                                    >Tipo de documento</span
+                                ><select
+                                    required
+                                    id="fc-tipo-documento"
+                                    name="tipo_documento"
+                                    class="w-full mt-1 bg-[var(--color-card-bg)] border border-[var(--color-border)] rounded-xl px-4 py-3 text-[var(--color-text)] focus:border-brand-primary focus:ring-1 outline-none"
+                                >
+                                    <option value="" disabled selected>Selecciona el tipo</option>
+                                    <option value="CC">Cédula de ciudadanía</option>
+                                    <option value="CE">Cédula de extranjería</option>
+                                    <option value="PPT">Permiso por Protección Temporal (PPT)</option>
+                                    <option value="PA">Pasaporte</option>
+                                    <option value="SC">Salvoconducto</option>
+                                </select>
+                            </label>
+                            <label class="block"
+                                ><span
+                                    class="text-sm font-medium text-brand-primary uppercase"
+                                    >Número de documento</span
                                 ><input
-                                    type="number"
+                                    type="text"
                                     required
                                     id="fc-cedula"
                                     name="cedula"
@@ -389,7 +407,7 @@ import "cropperjs/dist/cropper.css";
                             <label class="block md:col-span-2"
                                 ><span
                                     class="text-sm font-medium text-brand-primary uppercase"
-                                    >Dirección</span
+                                    >Dirección de residencia</span
                                 ><input
                                     type="text"
                                     required
@@ -411,7 +429,7 @@ import "cropperjs/dist/cropper.css";
                             <label class="block"
                                 ><span
                                     class="text-sm font-medium text-brand-primary uppercase"
-                                    >Localidad/Comuna</span
+                                    >Localidad/Comuna de residencia</span
                                 ><input
                                     type="text"
                                     required
@@ -422,7 +440,7 @@ import "cropperjs/dist/cropper.css";
                             <label class="block">
                                 <span
                                     class="text-sm font-medium text-brand-primary uppercase"
-                                    >Departamento</span
+                                    >Departamento de residencia</span
                                 >
                                 <select
                                     id="doc-departamento"
@@ -441,7 +459,7 @@ import "cropperjs/dist/cropper.css";
                             <label class="block">
                                 <span
                                     class="text-sm font-medium text-brand-primary uppercase"
-                                    >Municipio/Ciudad</span
+                                    >Municipio/Ciudad de residencia</span
                                 >
                                 <select
                                     id="doc-municipio"
@@ -1044,6 +1062,29 @@ import "cropperjs/dist/cropper.css";
                                 />
                             </label>
                             <label class="block">
+                                <span
+                                    class="text-sm font-medium text-brand-primary uppercase"
+                                    >¿Eres pensionado?</span
+                                >
+                                <p
+                                    class="text-xs text-[var(--color-text-muted)] mb-1"
+                                >
+                                    Si ya recibes pensión no debes adjuntar el
+                                    certificado de pensiones.
+                                </p>
+                                <select
+                                    required
+                                    id="fc-pensionado"
+                                    name="pensionado"
+                                    onchange="(function(v){var w=document.getElementById('wrap-cert-pensiones');if(!w)return;var i=w.querySelector('input');var p=v==='true';w.style.display=p?'none':'';if(i){i.required=!p;i.disabled=p;}})(this.value)"
+                                    class="w-full mt-1 bg-[var(--color-card-bg)] border border-[var(--color-border)] rounded-xl px-4 py-3 text-[var(--color-text)] outline-none"
+                                >
+                                    <option value="" disabled selected>Selecciona una opción</option>
+                                    <option value="false">No, no soy pensionado</option>
+                                    <option value="true">Sí, soy pensionado</option>
+                                </select>
+                            </label>
+                            <label class="block" id="wrap-cert-pensiones">
                                 <span
                                     class="text-sm font-medium text-brand-primary uppercase"
                                     >Certificado de pensiones</span
@@ -2043,6 +2084,7 @@ import "cropperjs/dist/cropper.css";
                     "aspectos_culturales",
                     "tiene_hijos",
                     "discapacidad",
+                    "pensionado",
                 ].forEach((name) => {
                     const el = formEl.elements.namedItem(
                         name
@@ -2345,6 +2387,10 @@ import "cropperjs/dist/cropper.css";
             });
             doc.actualmente_estudia = doc.actualmente_estudia === "true";
             doc.tiene_hijos = doc.tiene_hijos === "true";
+            // Un pensionado no adjunta certificado de pensiones y la nómina no le
+            // descuenta pensión (lo lee el back office por cédula).
+            const esPensionado = doc.pensionado === "true";
+            doc.pensionado = esPensionado;
 
             try {
                 btn.innerHTML =
@@ -2361,6 +2407,10 @@ import "cropperjs/dist/cropper.css";
                 ];
 
                 for (const field of fileFields) {
+                    if (field === "doc_certificado_pensiones" && esPensionado) {
+                        delete doc[field];
+                        continue;
+                    }
                     // 1) Determinar el archivo fuente.
                     let source: File | Blob | null = null;
                     let isPhoto = false;
@@ -2374,7 +2424,8 @@ import "cropperjs/dist/cropper.css";
                         }
                     }
 
-                    // Los siete documentos son obligatorios. `required` solo
+                    // Los siete documentos son obligatorios (salvo el de
+                    // pensiones para un pensionado, que se salta arriba). `required` solo
                     // mira el nombre del archivo en el input, no el archivo:
                     // en celulares, uno elegido desde Drive/iCloud puede llegar
                     // vacío o ilegible y el input sigue mostrando su nombre. Al

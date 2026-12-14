@@ -359,12 +359,12 @@ export function initFormWizard() {
                 const fieldName = input.id === 'candidate-name' ? 'Nombre completo' :
                                  input.id === 'candidate-email' ? 'Correo electrónico' :
                                  input.id === 'candidate-phone' ? 'Teléfono/WhatsApp' :
-                                 input.id === 'candidate-city' ? 'Ciudad' :
-                                 input.id === 'candidate-address' ? 'Dirección' :
+                                 input.id === 'candidate-city' ? 'Ciudad de residencia' :
+                                 input.id === 'candidate-address' ? 'Dirección de residencia' :
                                  input.id === 'candidate-gender' ? 'Género' :
                                  input.id === 'candidate-cedula-expedition' ? 'Fecha de expedición de la cédula' :
                                  input.id === 'candidate-source' ? '¿Dónde nos conociste?' :
-                                 input.id === 'candidate-department' ? 'Departamento' :
+                                 input.id === 'candidate-department' ? 'Departamento de residencia' :
                                  input.id === 'candidate-area' ? 'Área de interés' : 'Este campo';
                 
                 showError(input, `${fieldName} es obligatorio`);
